@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d4ed8">
+<title>Geometry Chapter 9 Practice Test</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+.solution{margin-top:12px;padding:10px 12px;background:#f8fafc;border-radius:10px;border:1px solid #e5e7eb}
+.qcheck{margin-top:12px}
+.part{margin-top:10px}
+.inrow input{max-width:220px}
+.bar .actions{display:flex;gap:8px}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.toc a{font-size:13px;font-weight:700;text-decoration:none;background:#eff6ff;color:#1d4ed8;border-radius:999px;padding:4px 10px}
+.hint{font-size:13px;color:#6b7280;margin-top:4px}
+</style>
+</head>
+<body>
+<div id="bar" class="bar"><span id="progress"></span><span class="actions"><button id="finish" class="btn small">Finish &amp; score</button><button id="reset" class="btn small">Reset</button></span></div>
+<main id="app"></main>
+<script src="exam.js"></script>
+<script>
+(function(){
+'use strict';
+var ALL=window.CH9X, KEY='geo9exam-attempt-v1', app=document.getElementById('app');
+function freshState(){ return {ans:{}, done:{}}; }
+var st=null; try{ st=JSON.parse(localStorage.getItem(KEY)); }catch(e){}
+if(!st||typeof st!=='object') st=freshState();
+st.ans=st.ans||{}; st.done=st.done||{};
+var save=function(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} };
+
+/* ---- answer parsing: decimals, fractions, and exact radical forms such as 5√2, 10√3/3, 3sqrt(13), 18+18√2 ---- */
+function cleanStr(v){
+  return String(v==null?'':v).trim().toLowerCase()
+    .replace(/[\u2212\u2013\u2014]/g,'-')
+    .replace(/[\u00b0,]/g,'')
+    .replace(/\u00d7|\u00b7|\u22c5/g,'*')
+    .replace(/\u00f7/g,'/')
+    .replace(/\u221a/g,'sqrt')
+    .replace(/\\sqrt\s*\{([^}]*)\}/g,'sqrt($1)')
+    .replace(/\s*(square\s+)?(feet|foot|ft|meters|metres|meter|m|cm|km|inches|inch|in|units|degrees|deg)\s*(\^?2|\u00b2)?\s*$/,'')
+    .replace(/\s+/g,' ');
+}
+function tokenize(s){
+  var t=[], i=0, m;
+  while(i<s.length){
+    var c=s[i];
+    if(c===' '){ i++; continue; }
+    if((m=/^(\d+\.?\d*|\.\d+)/.exec(s.slice(i)))){ t.push({k:'n',v:parseFloat(m[1])}); i+=m[1].length; continue; }
+    if(s.slice(i,i+4)==='sqrt'){ t.push({k:'r'}); i+=4; continue; }
+    if('+-*/()'.indexOf(c)>=0){ t.push({k:c}); i++; continue; }
+    return null;
+  }
+  return t;
+}
+function evalExpr(s){
+  var t=tokenize(s); if(!t||!t.length) return NaN;
+  var p=0;
+  function peek(){ return t[p]; }
+  function startsPrimary(x){ return x && (x.k==='n'||x.k==='r'||x.k==='('); }
+  function expr(){
+    var v=term();
+    while(peek() && (peek().k==='+'||peek().k==='-')){ var op=t[p++].k; var r=term(); v= op==='+'? v+r : v-r; }
+    return v;
+  }
+  function term(){
+    var v=unary();
+    for(;;){
+      var x=peek();
+      if(!x) break;
+      if(x.k==='*'){ p++; v*=unary(); }
+      else if(x.k==='/'){ p++; v/=unary(); }
+      else if(startsPrimary(x)){ v*=unary(); }   /* implicit multiplication: 5sqrt2, 3(2) */
+      else break;
+    }
+    return v;
+  }
+  function unary(){
+    var x=peek();
+    if(x && x.k==='-'){ p++; return -unary(); }
+    if(x && x.k==='+'){ p++; return unary(); }
+    return prim();
+  }
+  function prim(){
+    var x=t[p++];
+    if(!x) return NaN;
+    if(x.k==='n') return x.v;
+    if(x.k==='r'){
+      var y=peek();
+      if(y && y.k==='('){ p++; var v=expr(); if(peek()&&peek().k===')') p++; else return NaN; return Math.sqrt(v); }
+      if(y && y.k==='n'){ p++; return Math.sqrt(y.v); }
+      return NaN;
+    }
+    if(x.k==='('){ var v2=expr(); if(peek()&&peek().k===')'){ p++; return v2; } return NaN; }
+    return NaN;
+  }
+  var val=expr();
+  if(p!==t.length) return NaN;
+  return val;
+}
+function num(v){
+  v=cleanStr(v);
+  if(v==='') return NaN;
+  var mix=v.match(/^(-?\d+) (\d+)\/(\d+)$/);            /* 2 1/2 */
+  if(mix){ var den=+mix[3]; if(!den) return NaN; var w=+mix[1]; return w + (w<0?-1:1)*(+mix[2])/den; }
+  var r=evalExpr(v);
+  return isFinite(r)? r : NaN;
+}
+function near(a,b){
+  if(!isFinite(a)||!isFinite(b)) return false;
+  var tol=Math.max(0.1, 0.005*Math.abs(b));      /* nearest tenth, with a little extra room on big numbers */
+  return Math.abs(a-b)<=tol+1e-9;
+}
+function ok(p,v){
+  if(p.t==='mc') return v===p.a;
+  return near(num(v), p.a);
+}
+function show(p){ return p.show!=null?p.show:(p.t==='mc'?p.c[p.a]:String(p.a)); }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+window.__ch9x={num:num, near:near, ok:ok, ALL:ALL};
+
+function secId(s){ return 'sec-'+s.slice(0,3).replace('.','-'); }
+function render(){
+  var h='', lastSec='', topic={}, order=[], gotAll=0, maxAll=0, nDone=0;
+  ALL.forEach(function(q,qi){
+    if(q.s!==lastSec){ lastSec=q.s; h+='<div id="'+secId(q.s)+'"></div>'; order.push(q.s); }
+    var done=!!st.done[qi], n=q.parts.length, got=0;
+    if(done){
+      nDone++;
+      q.parts.forEach(function(p,pi){ if(ok(p, st.ans[qi+'-'+pi])) got++; });
+      gotAll+=got; maxAll+=n;
+      topic[q.s]=topic[q.s]||[0,0]; topic[q.s][0]+=got; topic[q.s][1]+=n;
+    }
+    var mark=done?'<span class="mark '+(got===n?'ok':got?'part':'bad')+'">'+got+'/'+n+'</span>':'<span class="pts">'+n+' pt'+(n>1?'s':'')+'</span>';
+    h+='<article class="card q'+(done?(got===n?' got':got===0?' miss':' partial'):'')+'" id="q'+(qi+1)+'">';
+    h+='<div class="qhead"><span class="qnum">'+(qi+1)+'.</span><span class="sec">'+q.s+'</span>'+mark+'</div>';
+    h+='<div class="prompt">'+q.p+'</div>';
+    if(q.svg) h+=q.svg;
+    q.parts.forEach(function(p,pi){
+      var k=qi+'-'+pi, v=st.ans[k];
+      h+='<div class="part"><div class="plabel">'+p.l+'</div>';
+      if(p.t==='mc'){
+        h+='<div class="choices">'+p.c.map(function(c,ci){
+          var cl='choice'+(v===ci?' sel':'');
+          if(done){ if(ci===p.a) cl+=' right'; else if(v===ci) cl+=' wrong'; }
+          return '<button type="button" class="'+cl+'" data-k="'+k+'" data-c="'+ci+'"'+(done?' disabled':'')+'><span class="dotc"></span><span>'+c+'</span></button>';
+        }).join('')+'</div>';
+      } else {
+        h+='<div class="inrow"><input type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" data-k="'+k+'" value="'+esc(v)+'" placeholder="Number" '+(done?'disabled':'')+'></div>';
+      }
+      if(done) h+='<div class="result '+(ok(p,v)?'ok':'bad')+'">'+(ok(p,v)?'✓ Correct':'✗ Correct answer: <b>'+show(p)+'</b>')+'</div>';
+      h+='</div>';
+    });
+    h+= done
+      ? '<div class="solution"><b>Worked solution</b><ol class="steps">'+q.e.map(function(s){return '<li>'+s+'</li>';}).join('')+'</ol></div>'
+      : '<button class="btn primary qcheck" data-check="'+qi+'">Check question '+(qi+1)+'</button>';
+    h+='</article>';
+  });
+
+  var totalPts=ALL.reduce(function(a,q){return a+q.parts.length;},0);
+  if(nDone===ALL.length){
+    var pct=Math.round(gotAll*1000/maxAll)/10;
+    var weak=order.filter(function(s){return topic[s][0]<topic[s][1];});
+    h+='<div class="card score" id="score"><div class="big">'+gotAll+' / '+maxAll+'</div>';
+    h+='<div class="pct">'+pct+'%</div>';
+    h+='<p class="msg">'+(weak.length?'Sections to review before the test:':'Perfect score! 🎉')+'</p>';
+    h+='<div class="secs">'+order.map(function(s){var t=topic[s]; return '<span class="'+(t[0]===t[1]?'full':t[0]?'some':'none')+'">'+s.slice(0,3)+' · '+t[0]+'/'+t[1]+'</span>';}).join('')+'</div>';
+    if(weak.length){
+      h+='<ul style="text-align:left">'+weak.map(function(s){
+        var first=ALL.findIndex(function(q,i){return q.s===s && q.parts.some(function(p,pi){return !ok(p,st.ans[i+'-'+pi]);});});
+        return '<li><b>'+s+'</b> — missed '+(topic[s][1]-topic[s][0])+' point'+((topic[s][1]-topic[s][0])>1?'s':'')+' · <a href="#q'+(first+1)+'">jump to first miss</a></li>';
+      }).join('')+'</ul>';
+    }
+    h+='<button class="btn primary big" id="again">Reset and try again</button></div>';
+  }
+  app.innerHTML=h;
+  document.getElementById('progress').textContent=nDone+' / '+ALL.length+' checked · '+totalPts+' pts';
+
+  Array.prototype.forEach.call(app.querySelectorAll('input[data-k]'),function(i){ i.oninput=function(){ st.ans[i.dataset.k]=i.value; save(); }; });
+  Array.prototype.forEach.call(app.querySelectorAll('button[data-c]'),function(b){ b.onclick=function(){
+    st.ans[b.dataset.k]=+b.dataset.c; save();
+    Array.prototype.forEach.call(b.parentNode.querySelectorAll('.choice'),function(x){ x.classList.toggle('sel',x===b); });
+  };});
+  Array.prototype.forEach.call(app.querySelectorAll('[data-check]'),function(b){ b.onclick=function(){
+    st.done[+b.dataset.check]=1; save();
+    var y=window.scrollY; render(); window.scrollTo(0,y);
+    if(ALL.every(function(_,i){return st.done[i];})){ var el=document.getElementById('score'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); }
+  };});
+  var ag=document.getElementById('again'); if(ag) ag.onclick=reset;
+}
+function reset(){
+  if(!confirm('Clear all answers and start over? The questions stay the same.')) return;
+  st=freshState(); save(); render(); window.scrollTo(0,0);
+}
+function finish(){
+  var left=ALL.filter(function(_,i){return !st.done[i];}).length;
+  if(left && !confirm(left+' question'+(left>1?'s are':' is')+' not checked yet. Score the test now? Unchecked questions count as wrong.')) return;
+  ALL.forEach(function(_,i){ st.done[i]=1; }); save(); render();
+  var el=document.getElementById('score'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.getElementById('reset').onclick=reset;
+document.getElementById('finish').onclick=finish;
+render();
+})();
+</script>
+</body>
+</html>

@@ -16,7 +16,18 @@
         {
           id: 'ch9',
           title: 'Ch 9: Right Triangles & Trigonometry',
-          src: './geometry/ch9-test/'
+          children: [
+            {
+              id: 'ch9-exam',
+              title: 'Practice Test (32 Q, 40 pts)',
+              src: './geometry/ch9-exam/'
+            },
+            {
+              id: 'ch9-practice',
+              title: 'Extra Practice (9.1–9.6)',
+              src: './geometry/ch9-test/'
+            }
+          ]
         },
         {
           id: 'ch7-8',
@@ -193,7 +204,8 @@
   ];
 
   const ITEM_ALIASES = {
-    'ch9-test': 'ch9',
+    'ch9': 'ch9-exam',
+    'ch9-test': 'ch9-practice',
     'ch7-8-test': 'ch7-8',
     'ch5-6': 'ch5-6-test',
     'ch5-6-practice': 'ch5-6-test',
