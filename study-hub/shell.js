@@ -19,7 +19,7 @@
           children: [
             {
               id: 'ch9-exam',
-              title: 'Practice Test (32 Q, 40 pts)',
+              title: 'Practice Test (10 Q, 40 pts)',
               src: './geometry/ch9-exam/'
             },
             {
