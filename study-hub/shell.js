@@ -2,6 +2,7 @@
   'use strict';
 
   const STORAGE_KEY = 'sh-redesign-v2';
+  const APP_VERSION = '2.0.7';
 
   const SUBJECTS = [
     {
@@ -448,7 +449,8 @@
   }
 
   function renderCenter(sub, item) {
-    contentArea.innerHTML = `<div class="sh-frame-wrap"><iframe id="contentFrame" class="sh-frame" src="${item.src}" title="${item.title}"></iframe></div>`;
+    const frameSrc = item.src + (item.src.indexOf('?') >= 0 ? '&' : '?') + 'v=' + APP_VERSION;
+    contentArea.innerHTML = `<div class="sh-frame-wrap"><iframe id="contentFrame" class="sh-frame" src="${frameSrc}" title="${item.title}"></iframe></div>`;
     attachFrameEnhancements($('contentFrame'), sub, item);
   }
 
