@@ -2,7 +2,7 @@
   'use strict';
 
   const STORAGE_KEY = 'sh-redesign-v2';
-  const APP_VERSION = '2.0.7';
+  const APP_VERSION = '2.0.8';
 
   const SUBJECTS = [
     {
@@ -14,6 +14,11 @@
       accentSoft: '#eff6ff',
       accentInk: '#1e3a8a',
       items: [
+        {
+          id: 'final',
+          title: 'Final Exam: Ch 1–10 (20 Q, 80 pts)',
+          src: './geometry/final/'
+        },
         {
           id: 'ch9',
           title: 'Ch 9: Right Triangles & Trigonometry',
@@ -205,6 +210,8 @@
   ];
 
   const ITEM_ALIASES = {
+    'final': 'final',
+    'geometry-final': 'final',
     'ch9': 'ch9-exam',
     'ch9-test': 'ch9-practice',
     'ch7-8-test': 'ch7-8',

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d4ed8">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<title>Geometry Final (Ch 1–10)</title>
+<style>
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:#0f172a;background:#eff6ff;-webkit-text-size-adjust:100%;line-height:1.45}
+.top{background:linear-gradient(135deg,#1d4ed8,#1e3a8a);color:#fff;padding:max(14px,env(safe-area-inset-top)) 16px 16px}
+.wrap{max-width:820px;margin:0 auto}
+.top h1{margin:0;font-size:clamp(20px,4.5vw,28px)}
+.top p{margin:2px 0 0;color:#bfdbfe;font-size:14px}
+.back{display:inline-block;color:#dbeafe;text-decoration:none;font-weight:600;font-size:15px;margin-bottom:6px}
+main{padding:16px 14px 70px}
+.card{background:#fff;border:1px solid #dbeafe;border-radius:16px;padding:16px;box-shadow:0 2px 0 #dbeafe,0 6px 18px rgba(30,64,175,.08);margin-bottom:14px}
+.tag{display:inline-block;background:#dbeafe;color:#1e3a8a;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;margin-bottom:8px}
+.qn{font-weight:700;color:#475569;font-size:14px;margin-bottom:2px}
+.q{font-size:18px;margin:6px 0 12px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 16px;font-weight:700;min-height:46px}
+.pri{background:#1d4ed8;color:#fff}.pri:active{background:#1e3a8a}
+.sec{background:#e0e7ff;color:#1e3a8a}
+.warn{background:#fef3c7;color:#92400e}
+.ghost{background:#fff;border:1px solid #cbd5e1;color:#334155}
+button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+input.ans{font:inherit;font-size:20px;padding:11px 12px;border:2px solid #93c5fd;border-radius:12px;width:170px;max-width:60%}
+input.ans:focus{outline:none;border-color:#1d4ed8}
+.unit{font-size:18px;color:#475569;margin-left:6px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid #cbd5e1;color:#0f172a;margin:8px 0;font-weight:500;font-size:17px;padding:12px 14px;border-radius:12px}
+.opt.sel{border-color:#1d4ed8;background:#dbeafe}
+.opt.ok{border-color:#16a34a;background:#dcfce7}
+.opt.bad{border-color:#dc2626;background:#fee2e2}
+.fb{margin-top:12px;padding:10px 12px;border-radius:12px;font-weight:600}
+.fb.ok{background:#dcfce7;color:#166534}.fb.bad{background:#fee2e2;color:#991b1b}.fb.info{background:#e0f2fe;color:#075985}
+.hint{background:#fffbeb;border-left:5px solid #f59e0b;padding:9px 12px;border-radius:8px;margin-top:10px;font-size:16px}
+.sol{background:#f0fdf4;border-left:5px solid #16a34a;padding:9px 12px;border-radius:8px;margin-top:10px;font-size:16px}
+svg.dg{display:block;width:100%;max-width:340px;margin:6px auto 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px}
+svg.dg line,svg.dg polygon,svg.dg circle{stroke:#1e3a8a;stroke-width:2;fill:none}
+svg.dg .dsh{stroke:#dc2626;stroke-dasharray:5 4;fill:none}
+svg.dg .pt{fill:#dc2626;stroke:#dc2626}
+svg.dg .grid line{stroke:#cbd5e1;stroke-width:1}
+svg.dg text{font-size:14px;fill:#0f172a;font-weight:600}
+svg.dg text.sm{font-size:12px;fill:#b91c1c}
+.bar{height:12px;background:#e2e8f0;border-radius:999px;overflow:hidden;min-width:80px}
+.bar i{display:block;height:100%;background:#16a34a}
+.bar i.lo{background:#dc2626}.bar i.mid{background:#f59e0b}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:8px 6px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:middle}
+.timer{position:sticky;top:0;z-index:5;background:#1e3a8a;color:#fff;padding:8px 14px;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.timer.low{background:#b91c1c}
+.pal{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.pal button{min-height:38px;width:42px;padding:0;background:#e2e8f0;color:#0f172a;border-radius:10px}
+.pal button.done{background:#bfdbfe}.pal button.cur{outline:3px solid #1d4ed8}
+.big{font-size:44px;font-weight:800;color:#1d4ed8}
+.prog{height:8px;background:#dbeafe;border-radius:999px;overflow:hidden;margin-bottom:12px}.prog i{display:block;height:100%;background:#1d4ed8}
+.chk{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:15px}.chk input{margin-top:4px;width:18px;height:18px}
+small.m{color:#64748b}
+@media print{.timer,.row,.pal{display:none}}
+
+.sp{margin:6px 0}
+ol.steps{padding-left:20px;margin:6px 0}ol.steps li{margin:6px 0}
+.part{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}
+.part label{font-weight:700;min-width:120px}
+.part input.ans{width:150px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#fff;border:2px solid #cbd5e1;color:#0f172a;font-weight:600;padding:8px 12px;min-height:42px;border-radius:12px;font-size:16px}
+.chip.sel{border-color:#1d4ed8;background:#dbeafe}
+textarea.work{width:100%;min-height:86px;font:inherit;font-size:16px;border:2px dashed #93c5fd;border-radius:12px;padding:10px;background:#f8fbff;margin-top:6px}
+.qh{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:4px}
+.pts{background:#fef3c7;color:#92400e;font-weight:800;border-radius:999px;padding:2px 10px;font-size:13px;white-space:nowrap}
+.rv td:first-child{font-weight:700}
+.good{color:#166534;font-weight:800}.badc{color:#991b1b;font-weight:800}
+.wk{background:#fff7ed;border-left:5px solid #f97316;padding:8px 12px;border-radius:8px;margin:6px 0}
+svg.dg .mk{stroke:#dc2626;stroke-width:1.8;fill:none}
+table.pf{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}
+table.pf th{background:#e0e7ff;color:#1e3a8a;text-align:left;padding:7px 6px;font-size:14px}
+table.pf td{padding:7px 6px;border:1px solid #cbd5e1;vertical-align:middle}
+table.pf td.n{width:28px;text-align:center;color:#475569;font-weight:700}
+select.dd{font:inherit;font-size:15px;width:100%;padding:8px 6px;border:2px solid #93c5fd;border-radius:10px;background:#fff;color:#0f172a;min-height:42px}
+select.dd.has{border-color:#1d4ed8;background:#eff6ff}
+.pf .okc{background:#dcfce7}.pf .badcell{background:#fee2e2}
+.pf s{color:#991b1b}
+.pf td[data-l]::before{display:none}.sw{display:none}
+@media(max-width:560px){table.pf tr:first-child{display:none}table.pf,table.pf tbody{display:block}table.pf tr{display:block;border:1px solid #cbd5e1;border-radius:12px;margin:8px 0;padding:6px 8px;background:#fff}
+ table.pf td{display:block;border:0;padding:3px 0}table.pf td.n{width:auto;text-align:left;font-size:13px}table.pf td.n::after{content:' '}.sw{display:inline}
+ .pf td[data-l]::before{display:block;content:attr(data-l);font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.04em}}
+.gv{background:#f1f5f9;border-radius:10px;padding:8px 12px;margin:6px 0 4px}
+
+
+.opt{display:flex;gap:10px;align-items:flex-start}
+.opt b.lt{flex:0 0 26px;height:26px;border-radius:50%;background:#e2e8f0;color:#334155;text-align:center;line-height:26px;font-size:14px}
+.opt.sel b.lt{background:#1d4ed8;color:#fff}
+.opt.ok b.lt{background:#16a34a;color:#fff}.opt.bad b.lt{background:#dc2626;color:#fff}
+.opt{cursor:pointer}
+.opt.lock{cursor:default}
+svg.dg line.ax{stroke:#475569;stroke-width:1.5}
+svg.dg rect.bx{fill:#eff6ff;stroke:#1e3a8a;stroke-width:2}
+svg.dg text{paint-order:stroke;stroke:#f8fafc;stroke-width:3px;stroke-linejoin:round}
+svg.dg text.sm0{font-size:11px;fill:#475569;font-weight:600}
+svg.dg text.big0{font-size:22px;font-weight:800;fill:#1d4ed8}
+svg.dg path.mk{fill:none}
+.why{font-size:14px;font-weight:500;margin-top:4px;color:#7f1d1d}
+.note{background:#fef3c7;border-left:5px solid #f59e0b;padding:10px 12px;border-radius:8px;margin-bottom:12px;font-weight:600}
+.info li{margin:4px 0}
+.pal a{display:inline-flex;align-items:center;justify-content:center;min-height:34px;width:38px;border-radius:10px;background:#e2e8f0;color:#0f172a;font-weight:700;text-decoration:none;font-size:14px}
+.pal a.done{background:#bfdbfe}
+
+</style>
+</head>
+<body>
+<div id="timerbar"></div>
+<main><div class="wrap" id="app"></div></main>
+<script src="genfinal.js?v=2.0.8"></script>
+<script>
+
+const KEY='geofinal-v1', SECS=90*60, TOTAL=80;
+const $=s=>document.querySelector(s), app=$('#app');
+const store={get(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}};
+let S=null,T=null,timerH=null;
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const fmt=s=>{s=Math.max(0,s);const h=Math.floor(s/3600),m=Math.floor((s%3600)/60);return (h?h+':':'')+String(m).padStart(h?2:2,'0')+':'+String(s%60).padStart(2,'0')};
+const LET='ABCD';
+const newState=()=>({seed:1+Math.floor(Math.random()*899999),ans:{},end:Date.now()+SECS*1000,done:false});
+function home(){
+  clearInterval(timerH);$('#timerbar').innerHTML='';
+  const sv=store.get();
+  app.innerHTML='<div class="card"><div class="tag">Geometry Final \u00B7 Chapters 1\u201310</div>'+
+   '<ul class="info"><li><b>20 questions</b>, 2 from each chapter, 4 points each = <b>80 points</b> (same as the real final).</li><li>Every question is <b>multiple choice (A\u2013D)</b> with its own figure.</li><li><b>90-minute</b> timer. The test submits itself when time runs out.</li><li>No hints and no checking while you work. Your score and worked solutions appear after you press <b>Submit</b>.</li><li>New numbers and a new answer order every time you start a test.</li></ul>'+
+   '<div class="row">'+(sv&&!sv.done?'<button class="pri" id="bRes">\u25B6 Resume test (version '+sv.seed+')</button><button class="ghost" id="bNew">Start a new test</button>':'<button class="pri" id="bNew">\u25B6 Start the final</button>')+'</div>'+
+   (sv&&sv.done?'<p><small class="m">Last result: <b>'+esc(sv.last||'')+'</b></small></p>':'')+'</div>';
+  const r=$('#bRes');if(r)r.onclick=()=>begin(sv);
+  $('#bNew').onclick=()=>{if(sv&&!sv.done&&!confirm('Discard the unfinished test and start a new one?'))return;begin(newState())};
+  window.scrollTo(0,0)}
+function begin(st){S=st;T=GEOFINAL.makeTest(S.seed);store.set(S);clearInterval(timerH);timerH=setInterval(tick,500);renderTest();tick()}
+const answered=()=>T.filter(q=>S.ans[q.n]!==undefined).length;
+function tick(){if(!S||S.done){clearInterval(timerH);$('#timerbar').innerHTML='';return}
+  const left=Math.round((S.end-Date.now())/1000);
+  $('#timerbar').innerHTML='<div class="timer'+(left<600?' low':'')+'"><span>\u23F1 '+fmt(left)+'</span><span>'+answered()+'/'+T.length+' answered</span></div>';
+  document.querySelectorAll('.pal a').forEach(a=>a.classList.toggle('done',S.ans[a.dataset.n]!==undefined));
+  if(left<=0)submit(true)}
+function renderTest(){
+  app.innerHTML='<div class="card"><b>Geometry Final \u00B7 Ch 1\u201310</b><div class="pal">'+T.map(q=>'<a href="#q'+q.n+'" data-n="'+q.n+'">'+q.n+'</a>').join('')+'</div><small class="m">Tap an answer to select it. Tap it again to clear it. You can change answers until you submit.</small></div>'+
+  T.map(q=>'<div class="card" id="q'+q.n+'"><div class="qh"><span class="tag">'+esc(q.topic)+'</span><span class="pts">'+q.pts+' pts</span></div><div class="qn">Question '+q.n+'</div>'+q.svg+'<div class="q">'+q.text+'</div>'+
+   q.choices.map((c,j)=>'<button class="opt'+(S.ans[q.n]===j?' sel':'')+'" data-q="'+q.n+'" data-j="'+j+'"><b class="lt">'+LET[j]+'</b><span>'+esc(c.t)+'</span></button>').join('')+'</div>').join('')+
+  '<div class="row"><button class="warn" id="bSub" style="width:100%">Submit test</button></div>';
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const n=+b.dataset.q,j=+b.dataset.j;if(S.ans[n]===j)delete S.ans[n];else S.ans[n]=j;store.set(S);
+    document.querySelectorAll('.opt[data-q="'+n+'"]').forEach(x=>x.classList.toggle('sel',S.ans[n]===+x.dataset.j));tick()});
+  $('#bSub').onclick=()=>{const un=T.length-answered();if(confirm(un?un+' question(s) are unanswered. Submit anyway?':'Submit your test?'))submit(false)};
+  window.scrollTo(0,0)}
+function submit(auto){if(S.done&&!auto)return;S.done=true;S.auto=!!auto;S.used=Math.min(SECS,SECS-Math.max(0,Math.round((S.end-Date.now())/1000)));clearInterval(timerH);$('#timerbar').innerHTML='';
+  const res=T.map(q=>{const a=S.ans[q.n];return {q,a,ok:a===q.ans}});const raw=res.reduce((s,r)=>s+(r.ok?r.q.pts:0),0);
+  S.last=raw+'/'+TOTAL;store.set(S);results(res,raw)}
+function results(res,raw){
+  const pct=Math.round(100*raw/TOTAL);
+  const chs=[];for(let c=1;c<=10;c++){const r=res.filter(x=>x.q.ch===c);chs.push({c,ok:r.filter(x=>x.ok).length,n:r.length})}
+  const weak=chs.filter(x=>x.ok<x.n);
+  app.innerHTML=(S.auto?'<div class="note">\u23F0 Time ran out, so the test was submitted automatically.</div>':'')+
+  '<div class="card" style="text-align:center"><div class="tag">Test result</div><div class="big">'+raw+' / '+TOTAL+'</div><div><b>'+pct+'%</b> \u00B7 '+res.filter(r=>r.ok).length+' of '+res.length+' correct \u00B7 time used '+fmt(S.used||0)+'</div></div>'+
+  '<div class="card"><b>'+(weak.length?'Chapters to review':'No weak chapters \uD83C\uDF89')+'</b>'+weak.map(x=>'<div class="wk"><b>Ch '+x.c+'</b>: '+x.ok+'/'+x.n+' correct</div>').join('')+
+  '<table style="margin-top:10px"><tr><th>Q</th><th>Topic</th><th style="text-align:right">Result</th></tr>'+res.map(r=>'<tr><td><a href="#r'+r.q.n+'">'+r.q.n+'</a></td><td>'+esc(r.q.topic)+'</td><td style="text-align:right">'+(r.a===undefined?'<span class="badc">blank</span>':r.ok?'<span class="good">\u2705 4/4</span>':'<span class="badc">\u274C 0/4</span>')+'</td></tr>').join('')+'</table></div>'+
+  res.map(r=>'<div class="card" id="r'+r.q.n+'"><div class="qh"><span class="tag">'+esc(r.q.topic)+'</span><span class="pts">'+(r.ok?4:0)+'/'+r.q.pts+' pts</span></div><div class="qn">Question '+r.q.n+' '+(r.ok?'\u2705':'\u274C')+'</div>'+r.q.svg+'<div class="q">'+r.q.text+'</div>'+
+   r.q.choices.map((c,j)=>{const isAns=j===r.q.ans,mine=r.a===j;return '<div class="opt lock '+(isAns?'ok':mine?'bad':'')+'"><b class="lt">'+LET[j]+'</b><span>'+esc(c.t)+(isAns?' <b>\u2714 correct</b>':'')+(mine&&!isAns?' <b>\u2716 your answer</b>':'')+(mine&&isAns?' <b>\u2190 your answer</b>':'')+(mine&&!isAns&&c.why?'<div class="why">'+esc(c.why).replace(/&lt;b&gt;|&lt;\/b&gt;/g,'')+'</div>':'')+'</span></div>'}).join('')+
+   (r.a===undefined?'<div class="fb info">You left this one blank.</div>':'')+'<div class="sol"><b>Worked solution</b>'+r.q.sol+'</div></div>').join('')+
+  '<div class="row"><button class="pri" id="bNewT">New test (new numbers)</button><button class="sec" id="bHome">Back to start</button></div>';
+  $('#bNewT').onclick=()=>begin(newState());$('#bHome').onclick=home;window.scrollTo(0,0)}
+(function init(){const sv=store.get();
+  if(sv&&!sv.done&&sv.end<=Date.now()){S=sv;T=GEOFINAL.makeTest(S.seed);submit(true);return}
+  home()})();
+
+</script>
+</body>
+</html>
