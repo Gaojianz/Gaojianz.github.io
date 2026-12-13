@@ -2,7 +2,7 @@
   'use strict';
 
   const STORAGE_KEY = 'sh-redesign-v2';
-  const APP_VERSION = '2.0.8';
+  const APP_VERSION = '2.0.9';
 
   const SUBJECTS = [
     {
@@ -18,6 +18,11 @@
           id: 'final',
           title: 'Final Exam: Ch 1–10 (20 Q, 80 pts)',
           src: './geometry/final/'
+        },
+        {
+          id: 'mt-learning-center',
+          title: 'MT Learning Center (55 Q)',
+          src: './geometry/mt-learning-center/'
         },
         {
           id: 'ch9',
@@ -212,6 +217,8 @@
   const ITEM_ALIASES = {
     'final': 'final',
     'geometry-final': 'final',
+    'mt-learning-center': 'mt-learning-center',
+    'mtlc': 'mt-learning-center',
     'ch9': 'ch9-exam',
     'ch9-test': 'ch9-practice',
     'ch7-8-test': 'ch7-8',
